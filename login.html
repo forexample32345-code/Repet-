@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - RepetPlus</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">📚 RepetPlus</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="register.php">Регистрация</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container" style="max-width: 500px; margin: 40px auto;">
+        <div class="card">
+            <h2 style="text-align: center; margin-bottom: 24px;">Вход в систему</h2>
+            
+            <div id="error-message" class="status status--error" style="display: none; padding: 16px; border-radius: 8px; margin-bottom: 20px;"></div>
+            
+            <form id="login-form" class="form">
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="login" class="form-label">Логин (email или имя)</label>
+                    <input 
+                        type="text" 
+                        id="login" 
+                        name="login" 
+                        class="form-control" 
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="password" class="form-label">Пароль</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-control" 
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="remember" value="1">
+                        Запомнить меня
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Войти</button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 20px;">
+                Нет аккаунта? <a href="register.php">Зарегистрироваться</a>
+            </p>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-bottom">
+                <p>&copy; 2025 RepetPlus. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch('login.php', {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin'
+            })
+            .then(response => response.text())
+            .then(html => {
+                // Проверяем, есть ли перенаправление в ответе
+                if (html.includes('admin_panel.php')) {
+                    window.location.href = 'admin_panel.php';
+                } else if (html.includes('content_submit.php')) {
+                    window.location.href = 'content_submit.php';
+                } else {
+                    // Парсим ошибки из ответа
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const errorDiv = doc.querySelector('.status--error');
+                    
+                    if (errorDiv) {
+                        const errorMsg = document.getElementById('error-message');
+                        errorMsg.innerHTML = errorDiv.innerHTML;
+                        errorMsg.style.display = 'block';
+                    }
+                }
+            })
+            .catch(err => {
+                console.error('Ошибка:', err);
+                // При ошибке просто перенаправляем на login.php для обработки
+                window.location.href = 'login.php';
+            });
+        });
+    </script>
+</body>
+</html>
